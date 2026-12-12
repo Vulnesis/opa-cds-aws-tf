@@ -10,7 +10,7 @@ import data.vulnetix.cds_aws_tf.tf
 metadata := {
 	"id": "CDS-AWS-TF-TAG-001",
 	"name": "AWS resource tags must include governance keys",
-	"description": "Any resource that declares a `tags = { ... }` map must include the governance keys `CostCentre` (for finance chargeback) and `Terraform` (to identify infrastructure-as-code-managed resources during incident response). The exact key names are organisation-specific; edit the rule to match your team's policy.",
+	"description": "Any resource that declares a `tags = { ... }` map must include every governance key in `_required` (for example `CostCentre` for finance chargeback, `Terraform` to identify infrastructure-as-code-managed resources during incident response). Template: the key names are organisation-specific, so `_required` ships empty and the rule reports nothing until you fork the pack and fill it in.",
 	"help_uri": "https://docs.aws.amazon.com/whitepapers/latest/tagging-best-practices/tagging-best-practices.html",
 	"languages": ["terraform"],
 	"severity": "low",
@@ -21,10 +21,15 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["aws", "tagging", "terraform", "governance"],
+	"tags": ["template", "aws", "tagging", "terraform", "governance"],
 }
 
-_required := {"CostCentre", "Terraform"}
+# TEMPLATE: tailor before use. The key names below were CDS-SNC's own
+# convention (CostCentre, Terraform), which describes no other organisation,
+# so every tagged resource in every repository scanned with this pack's
+# default branch was flagged. The set now ships empty and the rule reports
+# nothing until you fork this pack and fill in your own required keys.
+_required := set()
 
 findings contains finding if {
 	some f in tf.tf_files
