@@ -41,7 +41,7 @@ All rules target Terraform source files (`*.tf`) and AWS resource blocks. Rule I
 | RDS | Database name must not be a PostgreSQL reserved keyword | `CDS-AWS-TF-RDS-003` | medium |
 | Security Group | Rule with `protocol = "-1"` must set `from_port`/`to_port` to 0 | `CDS-AWS-TF-SG-001` | medium |
 | SSM | Parameter name must not start with `aws`/`ssm` | `CDS-AWS-TF-SSM-001` | medium |
-| Tagging | `tags` blocks must include `CostCentre` and `Terraform` keys | `CDS-AWS-TF-TAG-001` | low |
+| Tagging | `tags` blocks must include the keys in `_required` (template, inert until tailored) | `CDS-AWS-TF-TAG-001` | low |
 | WAF | `aws_wafv2_web_acl` rules must have unique priorities | `CDS-AWS-TF-WAF-001` | low |
 
 **Total: 16 rules.**
@@ -120,7 +120,7 @@ The helpers do not attempt full HCL parsing — unusual formatting (e.g. `}` not
 
 ### Local customisation
 
-The `tagging/required_tags.rego` rule enforces two governance keys (`CostCentre`, `Terraform`) that reflect the CDS-SNC convention. Replace these in the `_required` set to match your organisation's tagging policy.
+`tagging/required_tags.rego` (CDS-AWS-TF-TAG-001) is a **template**. Required tag keys are organisation-specific (the CDS-SNC convention was `CostCentre` and `Terraform`), and this pack's default branch is loaded by every repository that names it, so the `_required` set ships empty and the rule reports nothing. To enforce your tagging policy, fork this repository and fill in `_required`. The rule cannot read the keys from the scanned repository instead: Vulnesis rules only see `input.file_contents`, the `.vulnesis/` directory is never walked, and JSON files are not handed to Terraform-scoped rules.
 
 The `lambda/unsupported_runtime.rego` `_supported` set is a snapshot of AWS-supported runtimes as of April 2026. Runtime EOLs happen quarterly; update this list when AWS retires or adds runtimes.
 
